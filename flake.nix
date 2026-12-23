@@ -24,7 +24,7 @@
         inherit system overlays;
       };
 
-      rustToolchain = pkgs.rust-bin.stable."1.94.0".default.override {
+      rustToolchain = pkgs.rust-bin.stable."1.100.1".default.override {
         targets = [ "wasm32-unknown-unknown" ];
         extensions = [
           "rust-analyzer"
