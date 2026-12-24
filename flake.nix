@@ -8,12 +8,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     crane.url = "github:ipetkov/crane";
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
     {
       self,
       nixpkgs,
+      git-hooks,
       rust-overlay,
       crane,
     }:
@@ -148,6 +153,23 @@
           cargo leptos watch "$@"
         '';
       };
+      formatting = git-hooks.lib.${system}.run {
+        src = ./.;
+        hooks.rustfmt = {
+          enable = true;
+          packageOverrides = {
+            cargo = rustToolchain;
+            rustfmt = rustToolchain;
+          };
+        };
+      };
+
+      useBlameIgnoreFile = ''
+        if [ -f .git-blame-ignore-revs ]; then
+          git config --local blame.ignoreRevsFile .git-blame-ignore-revs
+        fi
+      '';
+
     in
     {
       packages.${system} = {
@@ -160,7 +182,10 @@
         program = "${footicalWatch}/bin/footical-watch";
       };
 
+      checks.${system}.formatting = formatting;
+
       devShells.${system}.default = pkgs.mkShell {
+        shellHook = formatting.shellHook + useBlameIgnoreFile;
         nativeBuildInputs = [
           rustToolchain
           designSystemCss

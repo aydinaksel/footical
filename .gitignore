@@ -3,3 +3,4 @@ target/
 .direnv/
 crates/website/style/design-system.generated.css
 .cargo/config.toml
+/.pre-commit-config.yaml
